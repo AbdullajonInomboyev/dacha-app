@@ -3,7 +3,7 @@ import datetime as dt
 from django.utils import timezone
 from rest_framework import serializers
 
-from .models import Amenity, BusyRange, Dacha, DachaPhoto, Region, SiteSettings
+from .models import Amenity, Announcement, BusyRange, Dacha, DachaPhoto, Region, SiteSettings
 
 
 class RegionSerializer(serializers.ModelSerializer):
@@ -128,10 +128,38 @@ class OwnerDachaSerializer(serializers.ModelSerializer):
         return data
 
 
+def _abs(ctx, f):
+    if not f:
+        return None
+    req = ctx.get("request")
+    return req.build_absolute_uri(f.url) if req else f.url
+
+
 class SettingsSerializer(serializers.ModelSerializer):
+    home_background = serializers.SerializerMethodField()
+    welcome_background = serializers.SerializerMethodField()
+
     class Meta:
         model = SiteSettings
         fields = [
             "price_required", "min_photos", "stale_days", "support_phone", "support_telegram",
-            "home_title", "home_banners", "min_app_version",
+            "home_title", "home_banners", "min_app_version", "primary_color",
+            "home_background", "welcome_background",
         ]
+
+    def get_home_background(self, obj):
+        return _abs(self.context, obj.home_background)
+
+    def get_welcome_background(self, obj):
+        return _abs(self.context, obj.welcome_background)
+
+
+class AnnouncementSerializer(serializers.ModelSerializer):
+    image = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Announcement
+        fields = ["id", "title", "text", "image", "button_text", "button_url", "seconds", "show_mode", "created_at"]
+
+    def get_image(self, obj):
+        return _abs(self.context, obj.image)

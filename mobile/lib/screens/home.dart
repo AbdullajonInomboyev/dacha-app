@@ -58,15 +58,18 @@ class _HomeScreenState extends State<HomeScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             sliver: SliverList.list(children: [
-              Row(children: [
-                const Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Hudud', style: TextStyle(color: C.muted, fontSize: 13)),
-                    Text('Toshkent viloyati', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                  ]),
-                ),
-                IconButton.filledTonal(tooltip: 'Xarita', onPressed: widget.onOpenMap, icon: const Icon(Icons.map_rounded)),
-              ]),
+              if (cfg?.homeBackground != null)
+                _Hero(image: cfg!.homeBackground!, title: cfg.homeTitle, onOpenMap: widget.onOpenMap)
+              else
+                Row(children: [
+                  const Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('Hudud', style: TextStyle(color: C.muted, fontSize: 13)),
+                      Text('Toshkent viloyati', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    ]),
+                  ),
+                  IconButton.filledTonal(tooltip: 'Xarita', onPressed: widget.onOpenMap, icon: const Icon(Icons.map_rounded)),
+                ]),
               const SizedBox(height: 14),
               Row(children: [
                 Expanded(
@@ -198,4 +201,45 @@ class _Banner extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Admin paneldan yuklangan fon rasmi bilan bosh sahifa tepasi.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.image, required this.title, required this.onOpenMap});
+  final String image, title;
+  final VoidCallback onOpenMap;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 190,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(fit: StackFit.expand, children: [
+            Photo(image),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black12, Colors.black54]),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  const Icon(Icons.place_rounded, color: Colors.white, size: 18),
+                  const SizedBox(width: 4),
+                  const Text('Toshkent viloyati', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                  const Spacer(),
+                  IconButton.filled(
+                    style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: C.ink),
+                    tooltip: 'Xarita',
+                    onPressed: onOpenMap,
+                    icon: const Icon(Icons.map_rounded),
+                  ),
+                ]),
+                const Spacer(),
+                Text(title, maxLines: 2, style: const TextStyle(color: Colors.white, fontSize: 24, height: 1.15, fontWeight: FontWeight.w900)),
+              ]),
+            ),
+          ]),
+        ),
+      );
 }

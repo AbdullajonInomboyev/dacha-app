@@ -12,10 +12,17 @@ class C {
   static const bg = Color(0xFFF5F7FB);
 }
 
-ThemeData buildTheme() {
+Color parseHex(String? hex, Color fallback) {
+  final h = (hex ?? '').replaceAll('#', '');
+  if (h.length != 6) return fallback;
+  final v = int.tryParse(h, radix: 16);
+  return v == null ? fallback : Color(0xFF000000 | v);
+}
+
+ThemeData buildTheme([Color primary = C.blue]) {
   final base = ThemeData(
     useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(seedColor: C.blue, primary: C.blue, surface: Colors.white),
+    colorScheme: ColorScheme.fromSeed(seedColor: primary, primary: primary, surface: Colors.white),
     scaffoldBackgroundColor: C.bg,
   );
   return base.copyWith(

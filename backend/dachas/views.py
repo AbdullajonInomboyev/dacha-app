@@ -12,9 +12,10 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 
 from . import otp
-from .models import Amenity, BusyRange, Dacha, DachaPhoto, OwnerProfile, PhoneCode, Region, Report, SiteSettings
+from .models import Amenity, Announcement, BusyRange, Dacha, DachaPhoto, OwnerProfile, PhoneCode, Region, Report, SiteSettings
 from .serializers import (
     AmenitySerializer,
+    AnnouncementSerializer,
     BusySerializer,
     DachaDetailSerializer,
     DachaListSerializer,
@@ -49,7 +50,8 @@ def app_config(request):
     )
     return Response(
         {
-            "settings": SettingsSerializer(SiteSettings.get()).data,
+            "settings": SettingsSerializer(SiteSettings.get(), context={"request": request}).data,
+            "announcement": (lambda a: AnnouncementSerializer(a, context={"request": request}).data if a else None)(Announcement.current()),
             "regions": RegionSerializer(regions, many=True).data,
             "amenities": AmenitySerializer(Amenity.objects.all(), many=True).data,
         }
