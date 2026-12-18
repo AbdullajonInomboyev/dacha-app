@@ -1,0 +1,51 @@
+# Serverga yangilash: main ga backend/ yoki deploy/ o'zgarganda (yoki qo'lda "Run workflow").
+# Kerakli maxfiy sozlamalar (Settings > Secrets and variables > Actions > Secrets):
+#   VPS_SSH_KEY - serverga kirish kaliti (private key)
+#   VPS_HOST    - server manzili
+# Faqat DachaBor'ga tegadi; boshqa xizmatlar oldin/keyin solishtiriladi.
+name: Serverga yangilash
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', 'deploy/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Testlar
+        working-directory: backend
+        run: pip install -q -r requirements.txt && python manage.py test
+      - name: Paket
+        run: tar -czf dachabor-backend.tar.gz -C backend --exclude=__pycache__ --exclude=db.sqlite3 --exclude=media .
+      - name: SSH sozlash
+        env:
+          KEY: ${{ secrets.VPS_SSH_KEY }}
+          HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          test -n "$KEY" && test -n "$HOST" || { echo "VPS_SSH_KEY yoki VPS_HOST sozlanmagan"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          printf 'Host vps\n  HostName %s\n  User root\n  IdentityFile ~/.ssh/id_deploy\n  ServerAliveInterval 20\n' "$HOST" > ~/.ssh/config
+      - name: Boshqa xizmatlar holati (oldin)
+        run: ssh vps 'for s in nginx postgresql redis-server alifbo-bot zikr-bot duoo avtopark; do printf "%s=%s\n" $s "$(systemctl is-active $s 2>/dev/null)"; done' | tee before.txt
+      - name: Yuklash va o'rnatish
+        run: |
+          scp dachabor-backend.tar.gz deploy/install.sh vps:/root/
+          ssh vps 'bash /root/install.sh /root/dachabor-backend.tar.gz'
+      - name: Tekshirish
+        run: |
+          ssh vps 'systemctl is-active dachabor && curl -fsS http://127.0.0.1:8082/api/health'
+          ssh vps 'for s in nginx postgresql redis-server alifbo-bot zikr-bot duoo avtopark; do printf "%s=%s\n" $s "$(systemctl is-active $s 2>/dev/null)"; done' | tee after.txt
+          diff before.txt after.txt && echo "Boshqa xizmatlar o'zgarmadi"

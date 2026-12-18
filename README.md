@@ -7,7 +7,7 @@ ijarachi ro'yxatdan o'tmasdan xaritada qaysi dacha bo'sh (ko'k) va qaysi biri ba
 |---|---|
 | `backend/` | Server: Django + REST API + admin panel |
 | `mobile/` | Ilova: Flutter (Android, iOS, veb) |
-| `deploy/` | Serverga o'rnatish fayllari |
+| `deploy/` | Serverga o'rnatish: `install.sh` (port 8082, SQLite, alohida foydalanuvchi) |
 
 ## Server (backend)
 
@@ -41,6 +41,16 @@ python manage.py runserver
 | `GET/POST/PATCH /api/my/dachas` | egasining dachalari |
 | `PUT /api/my/dachas/{id}/busy` | band kunlarni saqlash |
 | `POST /api/my/dachas/{id}/photos` | rasm yuklash (`images`) |
+
+## Serverga o'rnatish
+
+`main` ga `backend/` yoki `deploy/` o'zgarganda `deploy.yml` testlarni o'tkazadi, paketni
+VPS'ga yuboradi va `deploy/install.sh` ni ishga tushiradi. U faqat `/opt/dachabor`,
+`/var/lib/dachabor` va `dachabor` xizmatiga yozadi (gunicorn, port 8082, SQLite baza,
+har yangilanishdan oldin zaxira). Boshqa xizmatlar holati oldin/keyin solishtiriladi.
+
+Kerakli maxfiy sozlamalar: `VPS_SSH_KEY`, `VPS_HOST`. Admin uchun serverda bir marta:
+`cd /opt/dachabor/backend && set -a && . ../.env && ../venv/bin/python manage.py createsuperuser`
 
 ## Ilova (mobile)
 
