@@ -27,6 +27,8 @@ jobs:
           java-version: 17
       - uses: subosito/flutter-action@v2
         with:
+          # pubspec.lock shu versiyada tekshirilgan; yangilashda ikkalasini birga o'zgartiring
+          flutter-version: 3.27.1
           channel: stable
           cache: true
       - name: Android loyihasini yaratish
