@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.utils import timezone
 from django.utils.html import format_html
 
-from .models import Amenity, BusyRange, Dacha, DachaPhoto, OwnerProfile, Region, Report, SiteSettings
+from .models import Amenity, Announcement, BusyRange, Dacha, DachaPhoto, OwnerProfile, Region, Report, SiteSettings
 
 
 class PhotoInline(admin.TabularInline):
@@ -101,8 +101,27 @@ class ReportAdmin(admin.ModelAdmin):
 
 @admin.register(SiteSettings)
 class SettingsAdmin(admin.ModelAdmin):
+    fieldsets = [
+        ("Ko'rinish", {"fields": ["home_title", "primary_color", "home_background", "welcome_background", "home_banners"]}),
+        ("E'lonlar qoidalari", {"fields": ["price_required", "min_photos", "stale_days", "auto_approve"]}),
+        ("Aloqa", {"fields": ["support_phone", "support_telegram"]}),
+        ("Ilova", {"fields": ["min_app_version"]}),
+    ]
+
     def has_add_permission(self, request):
         return not SiteSettings.objects.exists()
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(Announcement)
+class AnnouncementAdmin(admin.ModelAdmin):
+    list_display = ["__str__", "preview", "is_active", "show_mode", "starts_at", "ends_at", "order"]
+    list_editable = ["is_active", "order"]
+    fields = ["is_active", "title", "text", "image", "preview", "button_text", "button_url", "seconds", "show_mode", "starts_at", "ends_at", "order"]
+    readonly_fields = ["preview"]
+
+    @admin.display(description="Ko'rinishi")
+    def preview(self, obj):
+        return format_html('<img src="{}" style="height:120px;border-radius:8px">', obj.image.url) if obj.image else "-"

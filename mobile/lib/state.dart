@@ -34,6 +34,32 @@ class AppState extends ChangeNotifier {
     dateFrom = now.add(Duration(days: toSat));
     dateTo = dateFrom.add(const Duration(days: 1));
     await loadConfig();
+    _checkPromo();
+  }
+
+  /// Ochilishdagi e'lon: shu safar ko'rsatilishi kerakmi.
+  Map<String, dynamic>? pendingPromo;
+
+  void _checkPromo() {
+    final a = config?.announcement;
+    if (a == null) return;
+    final id = a['id'];
+    final today = isoDay(DateTime.now());
+    final show = switch (a['show_mode']) {
+      'once' => _p.getBool('promo_seen_$id') != true,
+      'daily' => _p.getString('promo_day_$id') != today,
+      _ => true,
+    };
+    if (show) pendingPromo = a;
+  }
+
+  void promoShown() {
+    final a = pendingPromo;
+    if (a == null) return;
+    _p.setBool('promo_seen_${a['id']}', true);
+    _p.setString('promo_day_${a['id']}', isoDay(DateTime.now()));
+    pendingPromo = null;
+    notifyListeners();
   }
 
   Future<void> loadConfig() async {

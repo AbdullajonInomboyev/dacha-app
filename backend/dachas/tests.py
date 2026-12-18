@@ -84,3 +84,18 @@ class FlowTest(TestCase):
         r = self.c.post("/api/my/dachas", {"title": "X", "lat": 41.3, "lng": 69.6, "phone": "+998901112233"}, format="json")
         self.assertEqual(r.status_code, 400)
         self.assertIn("price_weekday", r.data)
+
+
+class AnnouncementTest(TestCase):
+    def test_current_announcement_in_config(self):
+        from .models import Announcement
+
+        c = APIClient()
+        self.assertIsNone(c.get("/api/config").data["announcement"])
+        Announcement.objects.create(title="Eski", is_active=True, ends_at=timezone.now() - dt.timedelta(days=1))
+        self.assertIsNone(c.get("/api/config").data["announcement"])
+        Announcement.objects.create(title="Yangi yil", button_text="Ko'rish", button_url="dacha:1")
+        r = c.get("/api/config").data
+        self.assertEqual(r["announcement"]["title"], "Yangi yil")
+        self.assertEqual(r["settings"]["primary_color"], "#1E5EFF")
+        self.assertIsNone(r["settings"]["home_background"])

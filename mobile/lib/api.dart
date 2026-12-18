@@ -33,8 +33,12 @@ class Amenity {
 }
 
 class AppConfig {
-  AppConfig(this.settings, this.regions, this.amenities);
+  AppConfig(this.settings, this.regions, this.amenities, this.announcement);
   final Map<String, dynamic> settings;
+  final Map<String, dynamic>? announcement;
+  String? get homeBackground => settings['home_background'];
+  String? get welcomeBackground => settings['welcome_background'];
+  String get primaryColor => settings['primary_color'] ?? '#1E5EFF';
   final List<Region> regions;
   final List<Amenity> amenities;
   String get homeTitle => settings['home_title'] ?? "Dam olish uchun bo'sh dacha toping";
@@ -143,6 +147,7 @@ class Api {
       Map<String, dynamic>.from(j['settings']),
       [for (final r in j['regions']) Region.fromJson(r)],
       [for (final a in j['amenities']) Amenity.fromJson(a)],
+      j['announcement'] == null ? null : Map<String, dynamic>.from(j['announcement']),
     );
   }
 

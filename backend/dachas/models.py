@@ -217,6 +217,9 @@ class SiteSettings(models.Model):
         help_text='Masalan: [{"title": "Yangi yil uchun dachalar", "subtitle": "31-dekabr", "color": "#1E5EFF", "region": 1}]',
     )
     min_app_version = models.CharField("minimal ilova versiyasi", max_length=20, default="1.0.0")
+    primary_color = models.CharField("asosiy rang", max_length=7, default="#1E5EFF", help_text="Masalan #1E5EFF")
+    home_background = models.ImageField("bosh sahifa fon rasmi", upload_to="site/", blank=True)
+    welcome_background = models.ImageField("kirish ekrani fon rasmi", upload_to="site/", blank=True)
 
     class Meta:
         verbose_name = "sozlamalar"
@@ -229,3 +232,39 @@ class SiteSettings(models.Model):
     def get(cls):
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+
+
+class Announcement(models.Model):
+    """Ilova ochilganda to'liq ekranda ko'rsatiladigan e'lon."""
+
+    MODES = [("every", "Har safar ochilganda"), ("once", "Har bir telefonda bir marta"), ("daily", "Kuniga bir marta")]
+    title = models.CharField("sarlavha", max_length=120, blank=True)
+    text = models.TextField("matn", blank=True)
+    image = models.ImageField("rasm (tik, 9:16 tavsiya)", upload_to="promo/", blank=True)
+    button_text = models.CharField("tugma matni", max_length=40, blank=True, help_text="Bo'sh bo'lsa tugma chiqmaydi")
+    button_url = models.CharField("tugma havolasi", max_length=255, blank=True, help_text="https://..., tel:+998..., yoki dacha:12 (dacha sahifasi)")
+    seconds = models.PositiveSmallIntegerField("necha soniya ko'rinadi", default=5)
+    show_mode = models.CharField("qachon ko'rsatiladi", max_length=10, choices=MODES, default="daily")
+    starts_at = models.DateTimeField("boshlanishi", null=True, blank=True)
+    ends_at = models.DateTimeField("tugashi", null=True, blank=True)
+    is_active = models.BooleanField("yoqilgan", default=True)
+    order = models.PositiveIntegerField("tartib", default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "-id"]
+        verbose_name = "kirish e'loni"
+        verbose_name_plural = "kirish e'lonlari"
+
+    def __str__(self):
+        return self.title or f"E'lon #{self.pk}"
+
+    @classmethod
+    def current(cls):
+        now = timezone.now()
+        return (
+            cls.objects.filter(is_active=True)
+            .filter(models.Q(starts_at__isnull=True) | models.Q(starts_at__lte=now))
+            .filter(models.Q(ends_at__isnull=True) | models.Q(ends_at__gte=now))
+            .first()
+        )

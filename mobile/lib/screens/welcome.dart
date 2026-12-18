@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../state.dart';
 import '../theme.dart';
+import '../widgets.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -12,7 +13,17 @@ class WelcomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: C.blue,
       body: Stack(children: [
-        const Positioned.fill(child: _Landscape()),
+        if (s.config?.welcomeBackground != null) ...[
+          Positioned.fill(child: Photo(s.config!.welcomeBackground)),
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black54, Colors.transparent, Colors.black26]),
+              ),
+            ),
+          ),
+        ] else
+          const Positioned.fill(child: _Landscape()),
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
