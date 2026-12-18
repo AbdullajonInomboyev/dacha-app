@@ -4,7 +4,7 @@
 #   systemd xizmati "dachabor" (gunicorn, 0.0.0.0:8082).
 # nginx, postgresql va boshqa loyihalarga tegmaydi.
 set -euo pipefail
-PKG="${1:?tar.gz yo'li kerak}"
+PKG="${1:-}"; [ -n "$PKG" ] || { echo "Paket yo'li kerak"; exit 1; }
 APP=/opt/dachabor
 DATA=/var/lib/dachabor
 PORT=8082
