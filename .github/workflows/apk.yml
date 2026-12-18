@@ -38,7 +38,7 @@ jobs:
           rm -rf test
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#&\n    <uses-permission android:name="android.permission.INTERNET"/>#' $M
-          sed -i 's#android:label="dachabor"#android:label="DachaBor"\n        android:usesCleartextTraffic="true"#' $M
+          sed -i 's#android:label="dachabor"#android:label="DachaMee"\n        android:usesCleartextTraffic="true"#' $M
           # qo'ng'iroq, Telegram va xarita havolalarini ochish uchun (Android 11+)
           sed -i 's#<queries>#&\n        <intent><action android:name="android.intent.action.DIAL"/><data android:scheme="tel"/></intent>\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>#' $M
           grep -n 'INTERNET\|usesCleartextTraffic\|android:label\|scheme' $M
@@ -49,15 +49,15 @@ jobs:
           API_URL: ${{ vars.API_URL }}
         run: |
           flutter build apk --release --build-number ${{ github.run_number }} --dart-define=API_URL=${API_URL:-http://10.0.2.2:8000}
-          cp build/app/outputs/flutter-apk/app-release.apk DachaBor.apk
+          cp build/app/outputs/flutter-apk/app-release.apk DachaMee.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: DachaBor-apk
-          path: mobile/DachaBor.apk
+          name: DachaMee-apk
+          path: mobile/DachaMee.apk
       - if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
-          name: DachaBor APK ${{ github.run_number }}
-          files: mobile/DachaBor.apk
+          name: DachaMee APK ${{ github.run_number }}
+          files: mobile/DachaMee.apk
           make_latest: true

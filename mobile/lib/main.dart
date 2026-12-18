@@ -13,11 +13,11 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final state = AppState();
   await state.init();
-  runApp(DachaBorApp(state: state));
+  runApp(DachaMeeApp(state: state));
 }
 
-class DachaBorApp extends StatelessWidget {
-  const DachaBorApp({super.key, required this.state});
+class DachaMeeApp extends StatelessWidget {
+  const DachaMeeApp({super.key, required this.state});
   final AppState state;
 
   @override
@@ -29,7 +29,7 @@ class DachaBorApp extends StatelessWidget {
     return AppScope(
       state: state,
       child: MaterialApp(
-        title: 'DachaBor',
+        title: 'DachaMee',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(parseHex(state.config?.primaryColor, C.blue)),
         locale: const Locale('ru'),

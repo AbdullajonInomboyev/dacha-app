@@ -31,7 +31,7 @@ def _eskiz_token():
 
 
 def send_code(phone, code):
-    text = f"DachaBor: tasdiqlash kodi {code}"
+    text = f"DachaMee: tasdiqlash kodi {code}"
     if settings.ESKIZ_EMAIL and settings.ESKIZ_PASSWORD:
         try:
             token = _eskiz_token()
