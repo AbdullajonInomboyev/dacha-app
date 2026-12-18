@@ -1,0 +1,93 @@
+# Shorebird: ilova kodini APK'siz yangilash (code push).
+# Kerak: Secrets > SHOREBIRD_TOKEN (console.shorebird.dev > Account > API Keys).
+#  - init:    bir marta, Shorebird'da DachaMee ilovasini yaratadi (shorebird.yaml chiqaradi)
+#  - release: yangi asosiy APK (foydalanuvchilar bir marta o'rnatadi), Releases ga qo'yiladi
+#  - patch:   main ga mobile/lib o'zgarganda avtomatik; telefonlar ilovani qayta ochganda yangilanadi
+name: Shorebird
+on:
+  workflow_dispatch:
+    inputs:
+      amal:
+        description: init / release / patch
+        type: choice
+        options: [patch, release, init]
+        default: patch
+  push:
+    branches: [main]
+    paths: ['mobile/lib/**']
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: 3.27.1
+  ORG_ID: '66262'
+
+jobs:
+  shorebird:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rejim
+        id: mode
+        env:
+          AMAL: ${{ inputs.amal }}
+          TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: |
+          MODE="${AMAL:-patch}"
+          if [ -z "$TOKEN" ]; then echo "SHOREBIRD_TOKEN sozlanmagan, o'tkazib yuborildi"; MODE=skip; fi
+          if [ "$MODE" != init ] && [ ! -f shorebird.yaml ]; then echo "shorebird.yaml yo'q (avval init), o'tkazib yuborildi"; MODE=skip; fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"; echo "Rejim: $MODE"
+      - if: steps.mode.outputs.mode != 'skip'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - if: steps.mode.outputs.mode != 'skip'
+        uses: shorebirdtech/setup-shorebird@v1
+        with:
+          cache: true
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - if: steps.mode.outputs.mode != 'skip'
+        name: Android loyihasini yaratish
+        run: bash tool/prepare_android.sh && flutter pub get
+      - if: steps.mode.outputs.mode == 'init'
+        name: Shorebird init
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+        run: |
+          shorebird init --force --display-name DachaMee --organization-id "$ORG_ID"
+          echo "----- shorebird.yaml -----"; cat shorebird.yaml
+          git diff pubspec.yaml
+      - if: steps.mode.outputs.mode == 'init'
+        uses: actions/upload-artifact@v4
+        with:
+          name: shorebird-init
+          path: |
+            mobile/shorebird.yaml
+            mobile/pubspec.yaml
+      - if: steps.mode.outputs.mode == 'release'
+        name: Shorebird release (APK)
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          shorebird release android --artifact apk --flutter-version "$FLUTTER_VERSION" -- --dart-define=API_URL=${API_URL:-http://10.0.2.2:8000}
+          cp build/app/outputs/flutter-apk/app-release.apk DachaMee.apk
+      - if: steps.mode.outputs.mode == 'release'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: release-${{ github.run_number }}
+          name: DachaMee (Shorebird) ${{ github.run_number }}
+          files: mobile/DachaMee.apk
+          make_latest: true
+      - if: steps.mode.outputs.mode == 'patch'
+        name: Shorebird patch
+        env:
+          SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
+          API_URL: ${{ vars.API_URL }}
+        run: shorebird patch android --release-version latest -- --dart-define=API_URL=${API_URL:-http://10.0.2.2:8000}

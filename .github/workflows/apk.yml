@@ -32,16 +32,7 @@ jobs:
           channel: stable
           cache: true
       - name: Android loyihasini yaratish
-        run: |
-          flutter create --org uz.dachabor --project-name dachabor --platforms android .
-          git checkout -- lib pubspec.yaml
-          rm -rf test
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#&\n    <uses-permission android:name="android.permission.INTERNET"/>#' $M
-          sed -i 's#android:label="dachabor"#android:label="DachaMee"\n        android:usesCleartextTraffic="true"#' $M
-          # qo'ng'iroq, Telegram va xarita havolalarini ochish uchun (Android 11+)
-          sed -i 's#<queries>#&\n        <intent><action android:name="android.intent.action.DIAL"/><data android:scheme="tel"/></intent>\n        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>#' $M
-          grep -n 'INTERNET\|usesCleartextTraffic\|android:label\|scheme' $M
+        run: bash tool/prepare_android.sh
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos lib
       - name: APK
@@ -54,7 +45,8 @@ jobs:
         with:
           name: DachaMee-apk
           path: mobile/DachaMee.apk
-      - if: github.event_name != 'pull_request'
+      # Shorebird ulangach APK'lar Shorebird workflow'dan chiqadi
+      - if: github.event_name != 'pull_request' && hashFiles('mobile/shorebird.yaml') == ''
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
