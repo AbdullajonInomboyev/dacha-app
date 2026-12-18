@@ -1,4 +1,4 @@
-# DachaBor
+# DachaMee (avvalgi nomi DachaBor)
 
 Dachalar uchun platforma: egasi dachasini e'lon qiladi va band kunlarni belgilaydi,
 ijarachi ro'yxatdan o'tmasdan xaritada qaysi dacha bo'sh (ko'k) va qaysi biri band (qizil) ekanini ko'radi.

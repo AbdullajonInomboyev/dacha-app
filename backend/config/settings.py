@@ -1,4 +1,4 @@
-"""DachaBor server sozlamalari. Maxfiy qiymatlar muhit o'zgaruvchilaridan olinadi."""
+"""DachaMee server sozlamalari. Maxfiy qiymatlar muhit o'zgaruvchilaridan olinadi."""
 import os
 from pathlib import Path
 

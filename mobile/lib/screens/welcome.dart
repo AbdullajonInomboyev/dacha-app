@@ -31,7 +31,7 @@ class WelcomeScreen extends StatelessWidget {
               const Row(children: [
                 Icon(Icons.cottage_rounded, color: Colors.white, size: 30),
                 SizedBox(width: 8),
-                Text('DachaBor', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
+                Text('DachaMee', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
               ]),
               const SizedBox(height: 28),
               Text(s.config?.homeTitle ?? "Dam olish uchun bo'sh dacha toping",
