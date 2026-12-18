@@ -2,6 +2,7 @@
 # Kerakli maxfiy sozlamalar (Settings > Secrets and variables > Actions > Secrets):
 #   VPS_SSH_KEY - serverga kirish kaliti (private key)
 #   VPS_HOST    - server manzili
+#   YANDEX_GEOCODER_KEY - (ixtiyoriy) Yandex kaliti: manzil va tumanni aniqlash uchun
 # Faqat DachaBor'ga tegadi; boshqa xizmatlar oldin/keyin solishtiriladi.
 name: Serverga yangilash
 on:
@@ -40,6 +41,11 @@ jobs:
           printf 'Host vps\n  HostName %s\n  User root\n  IdentityFile ~/.ssh/id_deploy\n  ServerAliveInterval 20\n' "$HOST" > ~/.ssh/config
       - name: Boshqa xizmatlar holati (oldin)
         run: ssh vps 'for s in nginx postgresql redis-server alifbo-bot zikr-bot duoo avtopark; do printf "%s=%s\n" $s "$(systemctl is-active $s 2>/dev/null)"; done' | tee before.txt
+      - name: Yandex kalitini uzatish (bo'lsa)
+        env:
+          YKEY: ${{ secrets.YANDEX_GEOCODER_KEY }}
+        run: |
+          if [ -n "$YKEY" ]; then printf '%s' "$YKEY" | ssh vps 'umask 077; cat > /root/dachabor-yandex.key'; echo "Yandex kaliti yuborildi"; fi
       - name: Yuklash va o'rnatish
         run: |
           scp dachabor-backend.tar.gz deploy/install.sh vps:/root/

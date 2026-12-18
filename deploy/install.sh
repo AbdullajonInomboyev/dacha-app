@@ -41,6 +41,14 @@ ENV
   chmod 600 $APP/.env
 fi
 
+# Yandex kaliti GitHub secret'dan kelgan bo'lsa .env ga yoziladi (fayl darhol o'chiriladi)
+if [ -s /root/dachabor-yandex.key ]; then
+  YK="$(tr -d '\r\n' < /root/dachabor-yandex.key)"; rm -f /root/dachabor-yandex.key
+  sed -i '/^YANDEX_GEOCODER_KEY=/d' $APP/.env
+  printf 'YANDEX_GEOCODER_KEY=%s\n' "$YK" >> $APP/.env
+  echo "Yandex kaliti o'rnatildi"
+fi
+
 rm -rf $APP/backend.old; [ -d $APP/backend ] && mv $APP/backend $APP/backend.old
 mv $APP/backend.new $APP/backend
 chown -R dachabor:dachabor $DATA
