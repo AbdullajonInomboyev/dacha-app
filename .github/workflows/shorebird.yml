@@ -3,6 +3,7 @@
 #  - init:    bir marta, Shorebird'da DachaMee ilovasini yaratadi (shorebird.yaml chiqaradi)
 #  - release: yangi asosiy APK (foydalanuvchilar bir marta o'rnatadi), Releases ga qo'yiladi
 #  - patch:   main ga mobile/lib o'zgarganda avtomatik; telefonlar ilovani qayta ochganda yangilanadi
+#    (patch rasm/asset o'zgarishlarini olib bormaydi; ular uchun yangi release kerak)
 name: Shorebird
 on:
   workflow_dispatch:
@@ -90,4 +91,4 @@ jobs:
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
           API_URL: ${{ vars.API_URL }}
-        run: shorebird patch android --release-version latest -- --dart-define=API_URL=${API_URL:-http://10.0.2.2:8000}
+        run: shorebird patch android --release-version latest --track=stable --allow-asset-diffs -- --dart-define=API_URL=${API_URL:-http://10.0.2.2:8000}
