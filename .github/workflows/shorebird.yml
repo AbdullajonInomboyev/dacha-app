@@ -4,6 +4,7 @@
 #  - release: yangi asosiy APK (foydalanuvchilar bir marta o'rnatadi), Releases ga qo'yiladi
 #  - patch:   main ga mobile/lib o'zgarganda avtomatik; telefonlar ilovani qayta ochganda yangilanadi
 #    (patch rasm/asset o'zgarishlarini olib bormaydi; ular uchun yangi release kerak)
+#    Ikonlar to'liq (--no-tree-shake-icons), shunda patch'da istalgan Material ikon ishlaydi.
 name: Shorebird
 on:
   workflow_dispatch:
@@ -77,7 +78,7 @@ jobs:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
           API_URL: ${{ vars.API_URL }}
         run: |
-          shorebird release android --artifact apk --flutter-version "$FLUTTER_VERSION" -- --dart-define=API_URL=${API_URL:-http://10.0.2.2:8000}
+          shorebird release android --artifact apk --flutter-version "$FLUTTER_VERSION" -- --no-tree-shake-icons --dart-define=API_URL=${API_URL:-http://10.0.2.2:8000}
           cp build/app/outputs/flutter-apk/app-release.apk DachaMee.apk
       - if: steps.mode.outputs.mode == 'release'
         uses: softprops/action-gh-release@v2
@@ -91,4 +92,4 @@ jobs:
         env:
           SHOREBIRD_TOKEN: ${{ secrets.SHOREBIRD_TOKEN }}
           API_URL: ${{ vars.API_URL }}
-        run: shorebird patch android --release-version latest --track=stable --allow-asset-diffs -- --dart-define=API_URL=${API_URL:-http://10.0.2.2:8000}
+        run: shorebird patch android --release-version latest --track=stable --allow-asset-diffs -- --no-tree-shake-icons --dart-define=API_URL=${API_URL:-http://10.0.2.2:8000}
