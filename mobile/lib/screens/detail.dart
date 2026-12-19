@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../api.dart';
+import '../route_sheet.dart';
 import '../state.dart';
 import '../theme.dart';
 import '../widgets.dart';
@@ -171,8 +172,8 @@ class _DetailScreenState extends State<DetailScreen> {
                 _square(Icons.send_rounded, 'Telegramda yozish', () => _open(Uri.parse('https://t.me/${d.telegram.replaceAll('@', '')}'))),
               ],
               const SizedBox(width: 8),
-              _square(Icons.navigation_rounded, "Yo'l ko'rsatish",
-                  () => _open(Uri.parse('https://yandex.uz/maps/?rtext=~${d.lat},${d.lng}&rtt=auto'))),
+              _square(Icons.navigation_rounded, "Yo'lga chiqish",
+                  () => showRouteSheet(context, lat: d.lat, lng: d.lng, title: d.title)),
             ]),
           ]),
         ),
